@@ -13,8 +13,6 @@ use tempfile::TempDir;
 const SCREENSHOT: &[u8] = b"\x89PNG\r\n\x1a\n\x00\x01binary\xff";
 const SCREENSHOT_ID: &str = "0b3f6c1e-8d2a-4c57-9e41-5a7d3f2b9c10";
 
-/// A fake HealthCheck host that serves an API description which a test can change between runs, and one cache
-/// folder shared by every run of the test.
 struct Host {
     server: FakeServer,
     description: Arc<Mutex<Option<Value>>>,
@@ -89,7 +87,6 @@ impl Host {
         requests.into_iter().next().unwrap()
     }
 
-    /// Makes every cached copy look `age` old.
     fn age_cache(&self, age: Duration) {
         for entry in fs::read_dir(self.cache.path()).expect("the cache folder") {
             let file = File::options()
@@ -102,7 +99,6 @@ impl Host {
     }
 }
 
-/// The fixture with one more operation, as a later release of HealthCheck would add it.
 fn with_operation(group_action: &str, path: &str) -> Value {
     let mut document = fixture();
     document["paths"][path] = json!({
@@ -117,7 +113,6 @@ fn with_operation(group_action: &str, path: &str) -> Value {
     document
 }
 
-/// The fixture with an operation whose query parameter and body fields take names the CLI already uses.
 fn with_clashing_names() -> Value {
     let mut document = fixture();
     document["paths"]["/api/v1/projects/{id}/annotate"] = json!({
@@ -146,7 +141,6 @@ fn with_clashing_names() -> Value {
     document
 }
 
-/// The names under `Commands:` in a `--help` answer.
 fn listed_commands(help: &str) -> Vec<String> {
     help.lines()
         .skip_while(|line| line.trim_end() != "Commands:")
@@ -551,7 +545,6 @@ fn no_generated_action_offers_file() {
         }
     }
 
-    // The fixture's eleven generated `projects` actions, and the two `accounts` actions beside them.
     assert_eq!(checked, 13, "{checked} actions were walked");
     assert!(host.api_requests().is_empty());
 }
@@ -692,7 +685,6 @@ fn the_hand_written_accounts_commands_win_over_the_generated_ones() {
             help.stdout
         );
     }
-    // The generated operation would describe itself with the API description's text.
     assert!(
         !list_help.stdout.contains("List the User's Accounts"),
         "{}",

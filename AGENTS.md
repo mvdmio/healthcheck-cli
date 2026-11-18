@@ -48,6 +48,8 @@ CI runs format, lint, and test on Linux, macOS, and Windows for every push and p
 - `tests/`: tests that run the built binary against in-process fake HealthCheck and Auth hosts (`tests/support`).
   The tests never open a real browser: they run without a display, and the browser test on Linux puts a fake
   `xdg-open` first on `PATH`.
+- `tests/no_comments.rs`: the check that fails `cargo test` on any comment in a Rust file under `src/` or `tests/`.
+- `docs/adr/`: the architecture decision records. `0001-code-carries-no-comments.md` is the ban on comments.
 
 ## Releases
 
@@ -68,6 +70,10 @@ To cut a release:
 
 - Every output is JSON, except `--help`, `--version`, and `healthcheck skill` (Markdown). Exit codes: 0 success, 1 error, 2 usage.
 - Tests drive the binary as an Agent does: arguments and environment in; stdout, stderr, the exit code, and the
-  requests that reached the fake server out. They never check internal types.
+  requests that reached the fake server out. They never check internal types. The exception is
+  `tests/no_comments.rs`, which reads the source files instead of running the binary.
+- Code carries no comments: not `//`, `/* */`, `///`, `//!`, `/** */`, or `/*! */`. `cargo test` enforces it. Explain
+  the code through names and structure, put a lint's reason in `#[allow(lint, reason = "…")]`, and record any other
+  reason in an ADR. See [docs/adr/0001-code-carries-no-comments.md](docs/adr/0001-code-carries-no-comments.md).
 - TLS is rustls only: `cargo tree -i openssl-sys` must find nothing.
 - No telemetry.

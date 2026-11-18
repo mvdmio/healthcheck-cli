@@ -1,5 +1,3 @@
-//! Turns the arguments of a generated command into its request.
-
 use std::path::PathBuf;
 
 use clap::ArgMatches;
@@ -15,7 +13,6 @@ use crate::response;
 
 pub fn run(operation: &Operation, matches: &ArgMatches) -> Result<(), Failure> {
     let body = body(operation, matches)?;
-    // Only a download has `--out`.
     let out = matches.try_get_one::<PathBuf>(OUT).ok().flatten();
 
     let mut client = Client::signed_in()?;
@@ -25,7 +22,6 @@ pub fn run(operation: &Operation, matches: &ArgMatches) -> Result<(), Failure> {
     response::print_response(answer, out.map(PathBuf::as_path))
 }
 
-/// The path with its placeholders filled, and the query string.
 fn target(operation: &Operation, matches: &ArgMatches) -> String {
     let mut path = operation.path.clone();
     for parameter in &operation.path_params {
@@ -55,7 +51,6 @@ fn target(operation: &Operation, matches: &ArgMatches) -> String {
     path
 }
 
-/// `--body` with the field options set on top of it. A required body with no input is `{}`.
 fn body(operation: &Operation, matches: &ArgMatches) -> Result<Option<Value>, Failure> {
     let Some(body) = &operation.body else {
         return Ok(None);
@@ -97,7 +92,6 @@ fn body(operation: &Operation, matches: &ArgMatches) -> Result<Option<Value>, Fa
     Ok(Some(value))
 }
 
-/// A string as it is; any other value as JSON text.
 fn text(value: &Value) -> String {
     match value {
         Value::String(text) => text.clone(),
