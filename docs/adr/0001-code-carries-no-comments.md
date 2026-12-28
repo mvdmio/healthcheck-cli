@@ -12,7 +12,7 @@ Every comment kind is refused: `//`, `/* */`, `///`, `//!`, `/** */`, and `/*! *
 - **Help text lives in clap attributes.** A `///` on a clap-derived item is the item's help text, so a ban on `///` would silently drop it. The text moves into `#[command(about = "…")]` and `#[arg(help = "…")]`, and `--help` prints what it printed before.
 - **A lint exception carries its reason in the attribute.** The suite allows a reason at the end of a `#pragma warning disable` line. Rust has the reason inside the attribute itself: `#[allow(lint, reason = "…")]` or `#[expect(lint, reason = "…")]`. That is not a comment.
 - **No `pre-review:` waiver.** The suite allows it because its pre-review check reads it. No tool in this repo reads one.
-- **A `cargo test` check.** The suite fails the build through a compiler analyzer. Stable Rust has no way to add a compiler lint, so the check is a test, `tests/no_comments.rs`. It lexes every `.rs` file with `ra_ap_rustc_lexer`, the lexer rustc and rust-analyzer use, so a `//` inside a string, a raw string, or a char literal does not count. CI already runs `cargo test` on every push and pull request.
+- **A `cargo test` check.** The suite fails the build through a compiler analyzer. Stable Rust has no way to add a compiler lint, so the check is a test, `tests/no_comments.rs`. It lexes every `.rs` file with `ra_ap_rustc_lexer`, the lexer rustc and rust-analyzer use, so a `//` inside a string, a raw string, or a char literal does not count. CI already runs `cargo test` on every pull request and every push to master.
 
 ## Considered Options
 
